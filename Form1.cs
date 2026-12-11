@@ -2,6 +2,10 @@ using System.Collections;
 using System.Runtime.CompilerServices;
 using static System.Net.Mime.MediaTypeNames;
 
+// Ejercicio de examen del CFGS DAM (proyecto demoExamen, mayo 2023).
+// Wordle de escritorio: palabra secreta de 5 letras, teclado en pantalla
+// y cinco filas de intento. Verde = posición correcta, amarillo = la letra
+// está en otra posición, gris = no está. El flujo está explicado en el README.
 namespace demoExamen
 {
     public partial class Form1 : Form
@@ -247,6 +251,7 @@ namespace demoExamen
             
         }
         
+        // Corrige la fila activa: compara cada letra con la palabra secreta y pinta la casilla y la tecla.
         private void enter_Click(object sender, EventArgs e)
         {
             oportunidades++;
