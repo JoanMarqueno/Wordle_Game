@@ -8,17 +8,95 @@ La interfaz está en catalán. La solución se dejó como se entregó en el exam
 
 ## Cómo se juega
 
-1. Pulsar el botón inicial y escribir la palabra secreta. Tiene que tener **5 letras**.
-2. Con el teclado de la pantalla se rellena la fila activa (máximo 5 letras). `Borrar` quita la última.
-3. `Enter` corrige el intento:
-   - **Verde**: la letra está en esa posición.
-   - **Amarillo**: la letra está en la palabra, en otra posición.
-   - **Gris**: la letra no está.
-4. El mismo color se copia a la tecla del teclado.
-5. Si las cinco letras quedan en verde, un cuadro avisa de la victoria y de cuántos intentos ha costado. El botón de resumen pinta otra vez el tablero de colores.
-6. El reinicio pregunta si se vuelve a empezar con la misma palabra.
+Quien abre el programa escribe la palabra secreta. No hay diccionario ni palabra aleatoria. Luego el teclado de la pantalla rellena la fila activa y Enter la corrige.
 
-No hay diccionario ni palabra aleatoria: la secreta la escribe quien abre el programa. Tampoco se validan letras repetidas más allá de la comparación directa del examen (una letra amarilla no descuenta cuántas veces aparece en la palabra).
+```mermaid
+flowchart TD
+    inicio[Pulsa el boton inicial]
+    secreta[Escribe la palabra secreta]
+    valida{Tiene 5 letras}
+    juego[Fila activa con Tag foco]
+    letra[Tecla del teclado]
+    borrar[Borrar la ultima letra]
+    enter[Enter]
+    ganado{Cinco casillas verdes}
+    aviso[Aviso de victoria y numero de intentos]
+    siguiente[Pasa el foco a la fila siguiente]
+    reinicio[Reinicio con la misma palabra]
+
+    inicio --> secreta
+    secreta --> valida
+    valida -->|no| secreta
+    valida -->|si| juego
+    juego --> letra
+    letra --> juego
+    juego --> borrar
+    borrar --> juego
+    juego --> enter
+    enter --> ganado
+    ganado -->|si| aviso
+    ganado -->|no| siguiente
+    siguiente --> juego
+    juego --> reinicio
+    reinicio --> juego
+```
+
+Colores de cada letra, en este orden, porque así está escrito `enter_Click`:
+
+```mermaid
+flowchart TD
+    letra[Letra del intento]
+    sitio{Esta en la misma posicion}
+    verde[Verde]
+    existe{Esta en otra posicion de la palabra}
+    amarillo[Amarillo]
+    gris[Gris]
+    tecla[La tecla del teclado copia el color]
+
+    letra --> sitio
+    sitio -->|si| verde
+    sitio -->|no| existe
+    existe -->|si| amarillo
+    existe -->|no| gris
+    verde --> tecla
+    amarillo --> tecla
+    gris --> tecla
+```
+
+| Color | Significado en este ejercicio |
+| --- | --- |
+| Verde | La letra está en esa posición |
+| Amarillo | La letra está en la palabra, en otra posición |
+| Gris | La letra no está |
+
+Si las cinco casillas de la fila quedan en verde, un cuadro dice en cuántos intentos se ha ganado. El botón de resumen vuelve a pintar el tablero de colores. El reinicio pregunta si se empieza otra vez con la misma palabra.
+
+El examen no descuenta letras repetidas: una letra puede quedar amarilla aunque en la palabra secreta ya se haya usado en otra casilla.
+
+## Qué hay en el formulario
+
+Cinco filas. Cada una tiene cinco botones para escribir y cinco casillas de respuesta. La fila en juego es el panel cuyo `Tag` vale `"foco"`. Todas las teclas comparten el manejador `introducirLetra`.
+
+```mermaid
+flowchart LR
+    subgraph form [Form1]
+        teclado[Teclado]
+        filas[ArrayButtons]
+        colores[ArrayComprobar]
+        foco[Panel con Tag foco]
+    end
+    secreto[palabra_letras]
+    modelo[Palabra sin usar]
+
+    teclado -->|introducirLetra| filas
+    foco --> filas
+    filas -->|enter_Click| colores
+    secreto --> colores
+    colores -->|mismo color| teclado
+    modelo -.->|no se instancia| form
+```
+
+`contador` es la siguiente casilla libre de la fila, de 0 a 4. `contadorPaneles` dice qué fila tiene el foco. `oportunidades` cuenta las veces que se ha pulsado Enter.
 
 ## Stack
 
@@ -35,7 +113,3 @@ dotnet run
 ```
 
 También se puede abrir `demoExamen.sln` y pulsar iniciar.
-
-## Qué mirar en el código
-
-`Form1` agrupa los botones de cada fila en `ArrayButtons` y las casillas de respuesta en `ArrayComprobar`. La fila en juego es el panel cuyo `Tag` vale `"foco"`. `enter_Click` recorre esa fila, compara con `palabra_letras` y aplica el color. `introducirLetra` es el único manejador del teclado: cada tecla se suscribe en el constructor.
